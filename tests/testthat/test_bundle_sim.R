@@ -420,6 +420,112 @@ test_that("bundle_sim throws errors as expected.", {
 
 })
 
+test_that("bundle_sim validates input types.", {
+
+  # f_generate, f_analyze, f_summarize
+  expect_error(
+    bundle_sim(f_generate = "rnorm", f_analyze = f_A1),
+    "`f_generate` must be a function."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = 123),
+    "`f_analyze` must be a function."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, f_summarize = "mean"),
+    "`f_summarize` must be NULL or a function."
+  )
+
+  # id
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, id = rep),
+    "`id` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, id = 1L),
+    "`id` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, id = c("id1", "id2")),
+    "`id` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, id = character(0)),
+    "`id` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, id = NA_character_),
+    "`id` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, id = ""),
+    "`id` must be NULL or a single character string."
+  )
+
+  # reps_name, seed_name, summarize_opt_name
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, reps_name = rep),
+    "`reps_name` must be a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, reps_name = NULL),
+    "`reps_name` must be a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, reps_name = c("r1", "r2")),
+    "`reps_name` must be a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, reps_name = NA_character_),
+    "`reps_name` must be a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, reps_name = ""),
+    "`reps_name` must be a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, seed_name = 42),
+    "`seed_name` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, seed_name = NA_character_),
+    "`seed_name` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, f_summarize = f_S1, summarize_opt_name = TRUE),
+    "`summarize_opt_name` must be NULL or a single character string."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, f_summarize = f_S1, summarize_opt_name = ""),
+    "`summarize_opt_name` must be NULL or a single character string."
+  )
+
+  # stack_reps
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, stack_reps = "yes"),
+    "`stack_reps` must be a single logical value."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, stack_reps = NA),
+    "`stack_reps` must be a single logical value."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, stack_reps = c(TRUE, FALSE)),
+    "`stack_reps` must be a single logical value."
+  )
+
+  # duplicate driver argument names
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, reps_name = "seed", seed_name = "seed"),
+    "`reps_name`, `seed_name`, and `summarize_opt_name` must be distinct."
+  )
+  expect_error(
+    bundle_sim(f_generate = f_G1, f_analyze = f_A1, f_summarize = f_S1, seed_name = "summarize"),
+    "`reps_name`, `seed_name`, and `summarize_opt_name` must be distinct."
+  )
+
+})
+
 
 f_G3 <- function(N, p, df, rho, Rsq = NULL) {
   X <- matrix(rnorm(N*p), N, p)

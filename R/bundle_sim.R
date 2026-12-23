@@ -77,6 +77,38 @@ bundle_sim <- function(
     id = NULL                         # character string to use as ID variable for each repetition
 ) {
 
+  # Validate inputs
+  if (!is.function(f_generate)) {
+    stop("`f_generate` must be a function.")
+  }
+  if (!is.function(f_analyze)) {
+    stop("`f_analyze` must be a function.")
+  }
+  if (!is.null(f_summarize) && !is.function(f_summarize)) {
+    stop("`f_summarize` must be NULL or a function.")
+  }
+
+  is_single_string <- function(x) {
+    is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
+  }
+
+  if (!is_single_string(reps_name)) {
+    stop("`reps_name` must be a single character string.")
+  }
+  if (!is.null(seed_name) && !is_single_string(seed_name)) {
+    stop("`seed_name` must be NULL or a single character string.")
+  }
+  if (!is.null(summarize_opt_name) && !is_single_string(summarize_opt_name)) {
+    stop("`summarize_opt_name` must be NULL or a single character string.")
+  }
+  if (!is.null(id) && !is_single_string(id)) {
+    stop("`id` must be NULL or a single character string.")
+  }
+
+  if (!is.logical(stack_reps) || length(stack_reps) != 1L || is.na(stack_reps)) {
+    stop("`stack_reps` must be a single logical value.")
+  }
+
   # Get component arguments and argument names
   gen_args <- formals(f_generate)
   gen_arg_names <- names(gen_args)
@@ -107,6 +139,9 @@ bundle_sim <- function(
   }
 
   # Check for argument name conflicts
+  if (anyDuplicated(arg_list)) {
+    stop("`reps_name`, `seed_name`, and `summarize_opt_name` must be distinct.")
+  }
   for (arg in names(arg_list)) {
     if (arg_list[arg] %in% all_names) {
       stop(paste0(
