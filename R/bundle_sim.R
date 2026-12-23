@@ -88,10 +88,6 @@ bundle_sim <- function(
     stop("`f_summarize` must be NULL or a function.")
   }
 
-  is_single_string <- function(x) {
-    is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
-  }
-
   if (!is_single_string(reps_name)) {
     stop("`reps_name` must be a single character string.")
   }

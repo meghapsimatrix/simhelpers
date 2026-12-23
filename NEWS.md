@@ -1,3 +1,7 @@
+simhelpers (development)
+=======================
+* Improved input validation for `bundle_sim()`. (Thanks to @M-Colley, PR d2f3252e1acd7e4609d1d63db66299e8bf70c1b2)
+
 simhelpers 0.3.2
 =======================
 * Added a new experimental function `factorial_summary()` for analyzing simulation results following a full factorial experimental design. 

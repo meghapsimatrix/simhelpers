@@ -1,3 +1,6 @@
+is_single_string <- function(x) {
+  is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
+}
 
 winsorize <- function(x, winz, na_val = NA) {
   if (!is.na(na_val)) x[is.na(x)] <- na_val
