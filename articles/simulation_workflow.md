@@ -459,7 +459,7 @@ system.time(
     unnest(cols = res)
 )
 #>    user  system elapsed 
-#>  20.144   0.002  20.148
+#>  20.519   0.001  20.520
 
 results %>%
   kable()
