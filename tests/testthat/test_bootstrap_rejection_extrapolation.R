@@ -446,3 +446,19 @@ test_that("extrapolate_rejection options work with exclude_above set.", {
 
 })
 
+test_that("extrapolate_rejection() does not depend on the order of B_vals", {
+
+  pvals <- lapply(1:4, \(i) {
+    x <- data.frame(bootstraps = c(49, 99, 199))
+    x$pval <- as.list(ifelse(c(i > 3, i > 2, i > 1), 0.01, 0.5))
+    x
+  })
+  pvals_reversed <- lapply(pvals, \(x) x[3:1, ])
+
+  res <- extrapolate_rejection(pvalue_subsamples = pvals_reversed, exclude_above = 100)
+
+  expect_equal(res$bootstraps, c(49, 99, 199, Inf))
+  expect_equal(unname(res$boot_rej_rate_alpha_05[1:3]), c(0.25, 0.5, 0.75))
+  expect_equal(res, extrapolate_rejection(pvalue_subsamples = pvals, exclude_above = 100))
+
+})
