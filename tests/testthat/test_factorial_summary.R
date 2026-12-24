@@ -92,3 +92,15 @@ test_that("check_balance works.", {
   )
 })
 
+test_that("factorial_summary ignores unused factor levels.", {
+
+  full <- expand.grid(a = factor(1:3), b = factor(1:2))
+  full$y <- c(1, 2, 7, 4, 8, 3)
+  subsetted <- subset(full, a != "3")
+  res <- factorial_summary(subsetted, "y", c("a", "b"))
+
+  # sums of squares of the 2 x 2 design with y = 1, 2, 4, 8 by hand: a 6.25, b 20.25, a:b 2.25
+  expect_equal(res$Sum, c(6.25 + 2.25, 20.25 + 2.25, 28.75))
+  expect_equal(res, factorial_summary(droplevels(subsetted), "y", c("a", "b")))
+
+})
