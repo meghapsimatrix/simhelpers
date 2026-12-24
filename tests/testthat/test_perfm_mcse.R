@@ -137,3 +137,13 @@ test_that("check mcse var jk", {
     sqrt(((K_alpha - 1)/(K_alpha)) * sum((sqrt(((v_bar_j - s_sq_t_j_alpha)^2 + s_sq_v_j_alpha)/ s_sq_t_j_alpha^2) - sqrt(((v_bar - s_sq_t)^2 + s_sq_v)/ s_sq_t^2))^2))
   )
 })
+
+test_that("calc_relative() works when simhelpers is not attached", {
+
+  env <- new.env(parent = baseenv())
+  env$dat <- data.frame(x = c(1, 2, 6), true_param = 2)
+  res <- eval(quote(simhelpers::calc_relative(dat, x, true_param, criteria = "relative bias")), env)
+
+  expect_equal(res$rel_bias, 1.5)
+
+})

@@ -31,7 +31,7 @@ calc_relative <- function(
 
   cl <- match.call()
   cl$criteria <- abs_criteria
-  cl[[1]] <- quote(calc_absolute)
+  cl[[1]] <- quote(simhelpers::calc_absolute)
   abs_dat <- eval(cl, parent.frame())
 
   if (!missing(data)) {
