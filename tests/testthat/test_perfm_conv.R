@@ -120,6 +120,28 @@ test_that("check the performance measures", {
 
 })
 
+test_that("column names identify alpha levels that R prints in scientific notation", {
+
+  p <- c(0.00001, 0.00007, 0.0008, 0.9)
+
+  res <- calc_rejection(p_values = p, alpha = c(.0005, .05))
+  expect_equal(res$rej_rate_0005, 0.5)
+  expect_equal(res$rej_rate_0500, 0.75)
+
+  res <- calc_rejection(p_values = p, alpha = c(.00005, .0001))
+  expect_equal(res$rej_rate_00005, 0.25)
+  expect_equal(res$rej_rate_00010, 0.5)
+
+  pvals <- lapply(p, \(x) {
+    d <- data.frame(bootstraps = c(49, 99))
+    d$pval <- list(x, x)
+    d
+  })
+  res <- extrapolate_rejection(pvalue_subsamples = pvals, alpha = .0005)
+  expect_equal(unname(res$boot_rej_rate_alpha_0005), c(0.5, 0.5, 0.5))
+
+})
+
 abs_res <- calc_absolute(dat_abs, x, true_param)
 rel_res <- calc_relative(dat_abs, x, true_param)
 

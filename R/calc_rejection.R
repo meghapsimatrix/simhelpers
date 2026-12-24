@@ -49,7 +49,7 @@ calc_rejection <- function(
   if (format == "wide") {
     
     if (length(alpha) > 1L) {
-      alpha_digits <- max(nchar(as.character(alpha))) - 2L
+      alpha_digits <- max(nchar(format(alpha, scientific = FALSE, digits = 15))) - 2L
       alpha_lab <- substr(formatC(alpha, format = "f", digits = alpha_digits), 3, 2 + alpha_digits)
       var_names <- c("K_rejection", paste("rej_rate", alpha_lab, sep = "_"), paste("rej_rate_mcse", alpha_lab, sep = "_"))
     } else {
@@ -257,7 +257,7 @@ extrapolate_rejection <- function(
     ))
   }
 
-  alpha_digits <- max(nchar(as.character(alpha))) - 2L
+  alpha_digits <- max(nchar(format(alpha, scientific = FALSE, digits = 15))) - 2L
   alpha_lab <- substr(formatC(alpha, format = "f", digits = alpha_digits), 3, 2 + alpha_digits)
   names(alpha) <- paste("alpha", alpha_lab, sep = "_")
 
