@@ -436,3 +436,22 @@ test_that("extrapolate_coverage options work with infinite widths.", {
   expect_equal(res_winz_diff$boot_width_percentile[7], 0)
 
 })
+
+test_that("extrapolate_coverage() does not depend on the order of B_vals", {
+
+  CIs <- lapply(1:4, \(i) data.frame(
+    bootstraps = c(49, 99, 199),
+    percentile_lower = 0,
+    percentile_upper = c(i > 3, i > 2, i > 1) + 0.5
+  ))
+  CIs_reversed <- lapply(CIs, \(x) x[3:1, ])
+
+  res <- extrapolate_coverage(CI_subsamples = CIs_reversed, true_param = 1, exclude_above = 100)
+
+  expect_equal(res$bootstraps, c(49, 99, 199, Inf))
+  expect_equal(unname(res$boot_coverage_percentile[1:3]), c(0.25, 0.5, 0.75))
+  # line through (1/49, 0.25) and (1/99, 0.5) evaluated at 1/B = 0
+  expect_equal(unname(res$boot_coverage_percentile[4]), 0.5 + 0.25 * (1 / 99) / (1 / 49 - 1 / 99))
+  expect_equal(res, extrapolate_coverage(CI_subsamples = CIs, true_param = 1, exclude_above = 100))
+
+})
