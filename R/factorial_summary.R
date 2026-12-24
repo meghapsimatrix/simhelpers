@@ -78,6 +78,7 @@ factorial_summary <- function(
 
   not_factors <- factors[!sapply(data[factors], is.factor)]
   data[not_factors] <- lapply(data[not_factors], as.factor)
+  data <- droplevels(data)
 
 
   # Check for balance
