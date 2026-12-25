@@ -359,7 +359,7 @@ project_coverage <- function(CI_dat, true_param, B_wts, B_target = B_target, cov
   B_vals <- unique(CI_dat$bootstraps)
 
   cover_indicators <- mapply(
-    \(lo,up) ifelse(is.na(lo) | is.na(up), cover_na_val, lo < true_param & true_param < up),
+    \(lo,up) ifelse(is.na(lo) | is.na(up), cover_na_val, lo <= true_param & true_param <= up),
     lo = CI_dat[lower_names],
     up = CI_dat[upper_names],
     SIMPLIFY = FALSE,
