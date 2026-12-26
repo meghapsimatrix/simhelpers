@@ -96,6 +96,22 @@ test_that("extrapolate_coverage options work with a single CI type.", {
     expect_equal(arrange(unnested_long, CI_type))
 })
 
+test_that("extrapolate_coverage() counts an endpoint as covered, like calc_coverage().", {
+
+  CIs <- lapply(1:4, \(i) data.frame(
+    bootstraps = c(49, 99),
+    percentile_lower = c(0, 1),
+    percentile_upper = c(1, 2)
+  ))
+
+  res <- extrapolate_coverage(CI_subsamples = CIs, true_param = 1)
+  expect_equal(unname(res$boot_coverage_percentile), c(1, 1, 1))
+
+  ref <- calc_coverage(lower_bound = c(0, 1), upper_bound = c(1, 2), true_param = 1)
+  expect_equal(ref$coverage, 1)
+
+})
+
 test_that("extrapolate_coverage options work with a single CI type and winsorization.", {
 
   res <- simulate_bootCIs(reps = 80, N = 20, mu = 2, nu = 3, B_vals = seq(49, 149, 20), CI_type = "percentile")
