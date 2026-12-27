@@ -45,56 +45,57 @@ calc_absolute <- function(
     estimates <- eval(cl$estimates, envir = data, enclos = parent.frame())
   }
 
-  true_param <- unique(true_param) # true param
-  if (length(true_param) > 1L) stop("`true_param` must have a single unique value.")
+  if (length(true_param) != 1L && length(true_param) != length(estimates)) {
+    stop("`true_param` must have length 1 or the same length as `estimates`.")
+  }
 
-  estimates <- estimates[!is.na(estimates)]
+  errors <- estimates - true_param
+  errors <- errors[!is.na(errors)]
 
-  if (winz < Inf) estimates <- winsorize(estimates, winz)
+  if (winz < Inf) errors <- winsorize(errors, winz)
 
   # calculate sample stats
-  K <- length(estimates) # number of iterations
-  t_bar <- mean(estimates) # mean of estimates
-  bias <- t_bar - true_param # bias
-  s_t <- sd(estimates) # standard deviation
-  g_t <- sum((estimates - t_bar)^3) / (K * s_t^3) # skewness
-  k_t <- sum((estimates - t_bar)^4) / (K * s_t^4) # kurtosis
+  K <- length(errors) # number of iterations
+  bias <- mean(errors) # mean of errors (bias)
+  s_e <- sd(errors) # standard deviation of errors
+  g_e <- sum((errors - bias)^3) / (K * s_e^3) # skewness of errors
+  k_e <- sum((errors - bias)^4) / (K * s_e^4) # kurtosis of errors
 
-  mse <- mean((estimates - true_param)^2) # calculate mse
+  mse <- mean(errors^2) # calculate mse
 
   # jacknife
-  t_bar_j <- (K * t_bar - estimates) / (K - 1) # jacknife t bar
-  bias_j_sq <- (t_bar_j - true_param)^2 # jacknife bias
-  s_sq_t_j <- ((K - 1) * s_t^2 - (estimates - t_bar)^2 * K / (K - 1)) / (K - 2) # jacknife var
+  bias_j <- (K * bias - errors) / (K - 1) # jacknife mean error
+  bias_j_sq <- bias_j^2 # jacknife squared bias
+  s_sq_e_j <- ((K - 1) * s_e^2 - (errors - bias)^2 * K / (K - 1)) / (K - 2) # jacknife var
 
-  rmse_j <- sqrt(bias_j_sq + s_sq_t_j * (K - 2) / (K - 1)) # jacknife rmse
+  rmse_j <- sqrt(bias_j_sq + s_sq_e_j * (K - 2) / (K - 1)) # jacknife rmse
 
   # initialize tibble
   dat <- tibble::tibble(K_absolute = K)
 
   if (winz < Inf) {
-    dat$winsor_pct <- attr(estimates, "winsor_pct")
+    dat$winsor_pct <- attr(errors, "winsor_pct")
     dat$winsor_pct_mcse <- sqrt(dat$winsor_pct * (1 - dat$winsor_pct) / K)
   }
 
   if ("bias" %in% criteria) {
     dat$bias <- bias
-    dat$bias_mcse <- s_t / sqrt(K)
+    dat$bias_mcse <- s_e / sqrt(K)
   }
 
   if ("variance" %in% criteria) {
-    dat$var <- s_t^2
-    dat$var_mcse <- s_t^2 * sqrt((k_t - 1) / K)
+    dat$var <- s_e^2
+    dat$var_mcse <- s_e^2 * sqrt((k_e - 1) / K)
   }
 
   if ("stddev" %in% criteria) {
-    dat$stddev <- s_t
-    dat$stddev_mcse <- sqrt(((K - 1)/K) * sum((sqrt(s_sq_t_j) - s_t)^2))
+    dat$stddev <- s_e
+    dat$stddev_mcse <- sqrt(((K - 1)/K) * sum((sqrt(s_sq_e_j) - s_e)^2))
   }
 
   if ("mse" %in% criteria) {
     dat$mse <- mse
-    dat$mse_mcse <- sqrt((1/K) * (s_t^4 * (k_t -1) + 4 * s_t^3 * g_t * bias + 4 * s_t^2 * bias^2))
+    dat$mse_mcse <- sqrt((1/K) * (s_e^4 * (k_e - 1) + 4 * s_e^3 * g_e * bias + 4 * s_e^2 * bias^2))
   }
 
   if ("rmse" %in% criteria) {

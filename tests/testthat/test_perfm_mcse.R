@@ -147,3 +147,77 @@ test_that("calc_relative() works when simhelpers is not attached", {
   expect_equal(res$rel_bias, 1.5)
 
 })
+
+test_that("calc_absolute() supports varying true_param values", {
+
+  sims <- data.frame(
+    ate_hat = c(1.2, 0.8, 1.5, 2.1, 0.9, 10.4, -4.8),
+    finite_target = c(1.0, 0.9, 1.3, 2.0, 1.1, 10.0, -5.0)
+  )
+  errs <- sims$ate_hat - sims$finite_target
+  K_err <- length(errs)
+  e_bar <- mean(errs)
+  s_e <- sd(errs)
+  g_e <- sum((errs - e_bar)^3) / (K_err * s_e^3)
+  k_e <- sum((errs - e_bar)^4) / (K_err * s_e^4)
+  mse_e <- mean(errs^2)
+  rmse_e <- sqrt(mse_e)
+  sd_loo <- vapply(seq_along(errs), \(j) sd(errs[-j]), numeric(1))
+  rmse_loo <- vapply(seq_along(errs), \(j) sqrt(mean(errs[-j]^2)), numeric(1))
+
+  res <- calc_absolute(data = sims, estimates = ate_hat, true_param = finite_target)
+  res_vec <- calc_absolute(estimates = sims$ate_hat, true_param = sims$finite_target)
+
+  expect_equal(res, res_vec)
+  expect_equal(res$K_absolute, K_err)
+  expect_equal(res$bias, e_bar)
+  expect_equal(res$bias_mcse, s_e / sqrt(K_err))
+  expect_equal(res$var, s_e^2)
+  expect_equal(res$var_mcse, s_e^2 * sqrt((k_e - 1) / K_err))
+  expect_equal(res$stddev, s_e)
+  expect_equal(res$stddev_mcse, sqrt(((K_err - 1) / K_err) * sum((sd_loo - s_e)^2)))
+  expect_equal(res$mse, mse_e)
+  expect_equal(res$mse_mcse, sqrt((s_e^4 * (k_e - 1) + 4 * s_e^3 * g_e * e_bar + 4 * s_e^2 * e_bar^2) / K_err))
+  expect_equal(res$rmse, rmse_e)
+  expect_equal(res$rmse_mcse, sqrt(((K_err - 1) / K_err) * sum((rmse_loo - rmse_e)^2)))
+
+  # Pairwise NA removal and length validation
+  sims_na <- data.frame(
+    est = c(sims$ate_hat, NA, 5.0),
+    tp = c(sims$finite_target, 3.0, NA)
+  )
+  expect_equal(calc_absolute(sims_na, est, tp), res)
+  expect_error(
+    calc_absolute(estimates = sims$ate_hat, true_param = c(1.0, 2.0)),
+    "length 1 or the same length"
+  )
+  expect_error(
+    calc_absolute(estimates = sims$ate_hat, true_param = numeric(0)),
+    "length 1 or the same length"
+  )
+  expect_error(
+    calc_relative(data = sims, estimates = ate_hat, true_param = finite_target),
+    "single unique value"
+  )
+
+})
+
+test_that("calc_absolute() winsorizes estimation errors when true_param varies", {
+
+  sims <- data.frame(
+    true_param = c(-100, -50, -10, 0, 0, 0, 0, 10, 50, 100),
+    err = c(0.1, -0.2, 0.0, 0.1, -0.1, 0.2, -0.05, 0.15, -0.15, 5.0)
+  )
+  sims$est <- sims$true_param + sims$err
+
+  qrtls <- quantile(sims$err, c(.25, .75))
+  iqr <- diff(qrtls)
+  err_winz <- pmax(pmin(sims$err, qrtls[2] + 1.5 * iqr), qrtls[1] - 1.5 * iqr)
+
+  res <- calc_absolute(sims, est, true_param, winz = 1.5)
+  expect_equal(res$winsor_pct, mean(sims$err != err_winz))
+  expect_equal(res$winsor_pct_mcse, sqrt(res$winsor_pct * (1 - res$winsor_pct) / nrow(sims)))
+  expect_equal(res$bias, mean(err_winz))
+  expect_equal(res$rmse, sqrt(mean(err_winz^2)))
+
+})
