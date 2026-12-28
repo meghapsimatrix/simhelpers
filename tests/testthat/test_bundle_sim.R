@@ -420,6 +420,23 @@ test_that("bundle_sim throws errors as expected.", {
 
 })
 
+test_that("bundle_sim() allows the first argument of f_summarize to share a name with other arguments.", {
+
+  f_G <- function(n, x = 2) rep(x, n)
+  f_A <- function(dat) data.frame(M = mean(dat))
+  f_S <- function(x) data.frame(M = mean(x$M))
+
+  sim <- bundle_sim(f_generate = f_G, f_analyze = f_A, f_summarize = f_S)
+  expect_equal(sim(reps = 3, n = 4), data.frame(M = 2))
+
+  f_G2 <- function(n) rep(1, n)
+  f_A2 <- function(dat, x = 3) data.frame(M = mean(dat) * x)
+
+  sim2 <- bundle_sim(f_generate = f_G2, f_analyze = f_A2, f_summarize = f_S)
+  expect_equal(sim2(reps = 3, n = 4), data.frame(M = 3))
+
+})
+
 test_that("bundle_sim validates input types.", {
 
   # f_generate, f_analyze, f_summarize

@@ -158,12 +158,12 @@ bundle_sim <- function(
     if (!defaults_match) stop("Default arguments of `f_analyze` do not match default arguments of `f_generate`. Consider renaming arguments to avoid ambiguity.")
   }
   if (!is.null(f_summarize)) {
-    common_gen_args <- intersect(gen_arg_names, sum_arg_names)
+    common_gen_args <- intersect(gen_arg_names, sum_arg_names[-1])
     if (length(common_gen_args) > 0L) {
       defaults_match <- identical(gen_args[common_gen_args], sum_args[common_gen_args])
       if (!defaults_match) stop("Default arguments of `f_summarize` do not match default arguments of `f_generate`. Consider renaming arguments to avoid ambiguity.")
     }
-    common_ana_args <- intersect(ana_arg_names[-1], sum_arg_names)
+    common_ana_args <- intersect(ana_arg_names[-1], sum_arg_names[-1])
     if (length(common_ana_args) > 0L) {
       defaults_match <- identical(ana_args[common_ana_args], sum_args[common_ana_args])
       if (!defaults_match) stop("Default arguments of `f_summarize` do not match default arguments of `f_analyze`. Consider renaming arguments to avoid ambiguity.")
