@@ -17,6 +17,6 @@ winsorize_by <- function(x, by, winz, na_val = NA) {
   res_list <- tapply(x, by, winsorize, winz = winz, na_val = na_val, simplify = FALSE)
   res <- unsplit(res_list, by)
   winsor_pct <- sapply(res_list, \(x) attr(x, "winsor_pct"))
-  attr(res, "winsor_pct") <- winsor_pct
+  attr(res, "winsor_pct") <- winsor_pct[as.character(unique(by))]
   res
 }
