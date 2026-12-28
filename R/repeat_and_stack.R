@@ -41,6 +41,7 @@ repeat_and_stack <- function(
     if (!is.null(id)) {
       res <- mapply(
         function(i, r) {
+          if (is.atomic(r) && is.null(dim(r)) && !is.null(names(r))) r <- list2DF(as.list(r))
           r <- as.data.frame(r)
           id_dat <- data.frame(x = rep(i, nrow(r)))
           names(id_dat) <- id

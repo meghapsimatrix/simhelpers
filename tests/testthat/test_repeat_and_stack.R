@@ -68,6 +68,20 @@ test_that("repeat_and_stack() is equivalent to replicate() for multi-line expres
 
 })
 
+test_that("repeat_and_stack() keeps the columns of named vectors when id is set.", {
+
+  set.seed(20261225)
+  no_id <- repeat_and_stack(3, quantile(rexp(9), c(.025, .975)))
+  set.seed(20261225)
+  with_id <- repeat_and_stack(3, quantile(rexp(9), c(.025, .975)), id = "ID")
+  expect_equal(with_id, data.frame(ID = 1:3, no_id, check.names = FALSE))
+
+  day <- as.Date("2026-01-01")
+  res <- repeat_and_stack(2, c(start = day, end = day + 1), id = "ID")
+  expect_equal(res, data.frame(ID = 1:2, start = day, end = day + 1))
+
+})
+
 test_that("repeat_and_stack()'s ID argument works.", {
 
   N <- 4
