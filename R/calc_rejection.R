@@ -229,6 +229,9 @@ extrapolate_rejection <- function(
   }
 
 
+  # order by number of bootstraps to match the weights and the summaries
+  pvalue_subsamples <- lapply(pvalue_subsamples, \(x) x[order(x$bootstraps), , drop = FALSE])
+
   # calculate wts for each replication
   all_B_vals <- unique(pvalue_subsamples[[1]]$bootstraps)
   B_vals <- all_B_vals[all_B_vals <= exclude_above]
